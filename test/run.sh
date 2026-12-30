@@ -2,6 +2,7 @@
 # The action in a real Nemo under Xvfb, with real zenity, against a fake API.
 # Screenshots land in shots/.
 set -eu
+export GSK_RENDERER=cairo GDK_BACKEND=x11 NO_AT_BRIDGE=1
 root=$(cd "$(dirname "$0")/.." && pwd)
 u=ask-automatio@automatio-co
 actions="$HOME/.local/share/nemo/actions"
@@ -31,13 +32,16 @@ sleep 1
 shot 1b-hover 0
 xdotool click 1
 sleep 3
-shot 2-question
+timeout 60 xdotool search --sync --onlyvisible --name "^Ask Automatio$" > /dev/null || echo "no window"
+shot 2-question 5
+xdotool search --name "^Ask Automatio$" windowactivate --sync | head -1 || true
 pgrep -af "ask-automatio|zenity" || echo "no process"
 xdotool key Return
-shot 3-key
+shot 3-key 8
+xdotool search --name "^Ask Automatio$" windowactivate || true
 xdotool type good-key; xdotool key Return
 shot 4-working 1
-shot 5-answer 14
+shot 5-answer 20
 cat "$root/shots/api.log"
 test "$(cat "$HOME/.config/automatio/key")" = good-key
 test "$(stat -c %a "$HOME/.config/automatio/key")" = 600
