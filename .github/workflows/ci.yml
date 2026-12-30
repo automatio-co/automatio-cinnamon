@@ -1,0 +1,22 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  nemo:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y nemo zenity xvfb openbox xdotool imagemagick python3-gi python3-pil gettext
+      - name: Cinnamon's own validator
+        run: |
+          git clone --depth 1 https://github.com/linuxmint/cinnamon-spices-actions "$RUNNER_TEMP/spices"
+          cp -r ask-automatio@automatio-co "$RUNNER_TEMP/spices/"
+          cd "$RUNNER_TEMP/spices" && /usr/bin/python3 validate-spice ask-automatio@automatio-co
+      - name: In Nemo
+        run: xvfb-run -a -s "-screen 0 1280x800x24" test/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots
