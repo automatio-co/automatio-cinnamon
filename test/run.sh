@@ -34,14 +34,14 @@ xdotool click 1
 sleep 3
 timeout 60 xdotool search --sync --onlyvisible --name "^Ask Automatio$" > /dev/null || echo "no window"
 shot 2-question 5
-xdotool search --name "^Ask Automatio$" windowactivate --sync | head -1 || true
-pgrep -af "ask-automatio|zenity" || echo "no process"
-xdotool key Return
+ok() { xdotool mousemove 383 772; sleep 1; xdotool click 1; }
+ok
 shot 3-key 8
-xdotool search --name "^Ask Automatio$" windowactivate || true
-xdotool type good-key; xdotool key Return
-shot 4-working 1
+pgrep -af "ask-automatio|zenity" || echo "no process"
+xdotool type --delay 50 good-key; sleep 1; ok
+shot 4-working 2
 shot 5-answer 20
+pgrep -af "ask-automatio|zenity" || echo "no process"
 cat "$root/shots/api.log"
 test "$(cat "$HOME/.config/automatio/key")" = good-key
 test "$(stat -c %a "$HOME/.config/automatio/key")" = 600
