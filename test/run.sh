@@ -26,9 +26,13 @@ xdotool key ctrl+a
 sleep 1
 xdotool key shift+F10
 shot 1-menu
-xdotool mousemove 765 468 click 1
+xdotool mousemove 765 468
+sleep 1
+shot 1b-hover 0
+xdotool click 1
 sleep 3
 shot 2-question
+pgrep -af "ask-automatio|zenity" || echo "no process"
 xdotool key Return
 shot 3-key
 xdotool type good-key; xdotool key Return
