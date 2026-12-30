@@ -34,13 +34,29 @@ xdotool click 1
 sleep 3
 timeout 60 xdotool search --sync --onlyvisible --name "^Ask Automatio$" > /dev/null || echo "no window"
 shot 2-question 5
-ok() { xdotool mousemove 383 772; sleep 1; xdotool click 1; }
+# Waits for the next dialog, brings it to the front and clicks its right-hand button.
+dialog() {
+  local id
+  sleep 3
+  id=$(timeout 60 xdotool search --sync --onlyvisible --name "^Ask Automatio$" | head -1)
+  xdotool windowactivate --sync "$id" windowraise "$id"
+  sleep 4
+  xdotool getwindowgeometry "$id"
+}
+ok() {
+  local X Y WIDTH HEIGHT WINDOW SCREEN
+  eval "$(xdotool getwindowgeometry --shell "$(xdotool getactivewindow)")"
+  xdotool mousemove $((X + WIDTH * 3 / 4)) $((Y + HEIGHT - 28)); sleep 1; xdotool click 1
+}
 ok
-shot 3-key 8
+dialog
+shot 3-key 1
 pgrep -af "ask-automatio|zenity" || echo "no process"
 xdotool type --delay 50 good-key; sleep 1; ok
 shot 4-working 2
-shot 5-answer 20
+sleep 15
+dialog
+shot 5-answer 1
 pgrep -af "ask-automatio|zenity" || echo "no process"
 cat "$root/shots/api.log"
 test "$(cat "$HOME/.config/automatio/key")" = good-key
