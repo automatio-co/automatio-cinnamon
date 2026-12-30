@@ -26,7 +26,8 @@ xdotool key ctrl+a
 sleep 1
 xdotool key shift+F10
 shot 1-menu
-exit 0
+xdotool mousemove 765 468 click 1
+sleep 3
 shot 2-question
 xdotool key Return
 shot 3-key
