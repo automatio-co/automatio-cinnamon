@@ -78,7 +78,9 @@ def call(key, method, path, body=None):
     request = urllib.request.Request(
         API + path, method=method,
         data=None if body is None else json.dumps(body).encode(),
-        headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+        headers={"Authorization": "Bearer " + key, "Content-Type": "application/json",
+                 # The default Python name is refused at the edge.
+                 "User-Agent": "automatio-nemo/1.0"})
     try:
         with OPENER.open(request, timeout=120) as response:
             return json.load(response)
