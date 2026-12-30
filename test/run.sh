@@ -39,9 +39,9 @@ dialog() {
   local id
   sleep 3
   id=$(timeout 60 xdotool search --sync --onlyvisible --name "^Ask Automatio$" | head -1)
-  xdotool windowactivate --sync "$id" windowraise "$id"
+  xdotool windowactivate --sync "$id" windowraise "$id" || true
   sleep 4
-  xdotool getwindowgeometry "$id"
+  xdotool getwindowgeometry "$id" || true
 }
 ok() {
   local X Y WIDTH HEIGHT WINDOW SCREEN
@@ -54,7 +54,7 @@ shot 3-key 1
 pgrep -af "ask-automatio|zenity" || echo "no process"
 xdotool type --delay 50 good-key; sleep 1; ok
 shot 4-working 2
-sleep 15
+for _ in $(seq 60); do pgrep -f "zenity.*--text-info" > /dev/null && break; sleep 1; done
 dialog
 shot 5-answer 1
 pgrep -af "ask-automatio|zenity" || echo "no process"
